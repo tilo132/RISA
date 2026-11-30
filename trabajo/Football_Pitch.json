@@ -28,7 +28,7 @@
     {
       "Id": "WALL",
       "Subtype": null,
-      "Material": "CUSTOM",
+      "Material": "DEFAULT",
       "Coords": [
         26,
         -4,
@@ -230,9 +230,9 @@
       "PropertyValue": "CYLINDER-BALL|BLUE",
       "Visible": false,
       "Coords": [
-        16,
+        15,
         -22,
-        1,
+        2,
         23
       ],
       "Tier": 0,
@@ -287,9 +287,9 @@
       "Visible": false,
       "Coords": [
         0,
-        -9,
         -6,
-        10
+        -6,
+        7
       ],
       "Tier": 0,
       "Rotation": 0
