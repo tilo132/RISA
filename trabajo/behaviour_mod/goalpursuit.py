@@ -159,7 +159,7 @@ class GoalPursuit(Behaviour):
 
                 # Lock the offset target (20 or 80) once upon entering pursuit
                 if self.goal is None:
-                    self.goal = 20 if angle >= 0 else 80
+                    self.goal = 10 if angle >= 0 else 90
 
                 error = blob.posx - self.goal
                 print(f"Pursuit -> Size: {blob.size} | Goal: {self.goal} | Error: {error} | Yaw: {angle}")

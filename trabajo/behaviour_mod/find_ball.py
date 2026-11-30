@@ -43,7 +43,7 @@ class FindBall(Behaviour):
             return True
 
         while not self.stopped() and not self.supress:
-            self.robot.moveWheels(10, -10)
+            self.robot.moveWheels(7, -7)
             self.robot.wait(0.1)
             blob = self.robot.readColorBlob(target_color)
             if blob.size > 0 and 10 < blob.posx < 90:
