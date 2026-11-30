@@ -5,10 +5,10 @@
 from robobopy.Robobo import Robobo
 
 from behaviour_mod.avoid_wall import AvoidWall
-from trabajo.behaviour_mod.find_and_go_to_ball import FindAndGoToBall
+from behaviour_mod.find_and_go_to_ball import FindAndGoToBall
 from behaviour_mod.drive import Drive
-from trabajo.behaviour_mod.find_and_go_to_goal import FindAndGoToGoal
-from trabajo.behaviour_mod.score_goal_and_goal_celebration import GoalPursuit
+from behaviour_mod.find_and_go_to_goal import FindAndGoToGoal
+from behaviour_mod.score_goal_and_goal_celebration import GoalPursuit
 from behaviour_mod.avoid_rival import AvoidRival
 from robobopy.utils.BlobColor import BlobColor
 
