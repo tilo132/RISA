@@ -22,7 +22,7 @@
         5
       ],
       "Tier": 0,
-      "Height": 4,
+      "Height": 2,
       "Rotation": 0
     },
     {
@@ -245,9 +245,9 @@
       "Visible": false,
       "Coords": [
         -11,
-        -18,
+        -19,
         -20,
-        -9
+        -10
       ],
       "Tier": 0,
       "Rotation": 0
