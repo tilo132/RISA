@@ -5,10 +5,10 @@
 from robobopy.Robobo import Robobo
 
 from behaviour_mod.avoid_wall import AvoidWall
-from behaviour_mod.find_ball import FindBall
+from trabajo.behaviour_mod.find_and_go_to_ball import FindAndGoToBall
 from behaviour_mod.drive import Drive
-from behaviour_mod.find_goal import FindGoal
-from behaviour_mod.goalpursuit import GoalPursuit
+from trabajo.behaviour_mod.find_and_go_to_goal import FindAndGoToGoal
+from trabajo.behaviour_mod.score_goal_and_goal_celebration import GoalPursuit
 from behaviour_mod.avoid_rival import AvoidRival
 from robobopy.utils.BlobColor import BlobColor
 
@@ -27,18 +27,18 @@ def main():
         params = {"stop": False}
 
         # Creación de los comportamientos
-        drive_behaviour = Drive(rob, [], params)
-        find_goal_behaviour = FindGoal(rob, [drive_behaviour], params)
-        find_ball_behaviour = FindBall(rob, [drive_behaviour, find_goal_behaviour], params)
-        avoid_wall_behaviour = AvoidWall(rob, [find_ball_behaviour, find_goal_behaviour, drive_behaviour], params)
-        avoid_rival_behaviour = AvoidRival(rob, [find_ball_behaviour, find_goal_behaviour, drive_behaviour], params)
-        goal_pursuit_behaviour= GoalPursuit(rob,[find_ball_behaviour, find_goal_behaviour, drive_behaviour, avoid_wall_behaviour],params)
-        threads = [find_ball_behaviour, find_goal_behaviour, avoid_wall_behaviour, drive_behaviour, avoid_rival_behaviour]
+        #drive_behaviour = Drive(rob, [], params)
+        find_goal_behaviour = FindAndGoToGoal(rob, [], params)
+        find_ball_behaviour = FindAndGoToBall(rob, [ find_goal_behaviour], params)
+        avoid_rival_behaviour = AvoidRival(rob, [find_ball_behaviour, find_goal_behaviour ], params)
+        avoid_wall_behaviour = AvoidWall(rob, [find_ball_behaviour, find_goal_behaviour,avoid_rival_behaviour ], params)
+        goal_pursuit_behaviour= GoalPursuit(rob,[find_ball_behaviour, find_goal_behaviour,  avoid_wall_behaviour],params)
+        threads = [find_ball_behaviour, find_goal_behaviour, avoid_wall_behaviour,  avoid_rival_behaviour]
 
         find_ball_behaviour.start()
         find_goal_behaviour.start()
         avoid_wall_behaviour.start()
-        drive_behaviour.start()
+        #drive_behaviour.start()
         goal_pursuit_behaviour.start()
         avoid_rival_behaviour.start()
 

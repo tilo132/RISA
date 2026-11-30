@@ -2,31 +2,37 @@
 # Comportamiento que busca un pilar de color y se aproxima a él
 #
 
+import time
+
 from behaviour_mod.behaviour import Behaviour
 from robobopy.utils.BlobColor import BlobColor
+from robobopy.utils.Tag import Tag
+from robobopy.utils.Color import Color
 
 
 
-TARGET_COLOR = BlobColor.BLUE
+TARGET_COLOR = BlobColor.GREEN
 KP = 0.2
 KI = 0.02
 KD = 0.1
-GOAL = 50
 SPEED = 7
 virtual_distance=88
 
 
 
-class FindBall(Behaviour):
+class FindAndGoToGoal(Behaviour):
     def __init__(self, robot, supress_list, params):
-        super().__init__(robot, supress_list, params)
-        self.integral = 0
-        self.previous_error = 0
-        
-
-    #Método que define cuándo se activa el comportamiento
+            super().__init__(robot, supress_list, params)
+            self.integral = 0
+            self.previous_error = 0
+            self.goal=50
+            self.left= False
+            self.left_init=False
+    
+        #Método que define cuándo se activa el comportamiento
     def take_control(self):
         if not self.supress:
+            
             blob = self.robot.readColorBlob(TARGET_COLOR)
             #exits
             
@@ -43,11 +49,18 @@ class FindBall(Behaviour):
             return True
 
         while not self.stopped() and not self.supress:
-            self.robot.moveWheels(7, -7)
+            angle=self.robot.readOrientationSensor().yaw
+            if not self.left_init:
+                self.left= angle>=0
+                self.left_init=True
+            if self.left:
+                self.robot.moveWheels(1, 5)
+            else:
+                self.robot.moveWheels(5,1)
             self.robot.wait(0.1)
             blob = self.robot.readColorBlob(target_color)
             if blob.size > 0 and 10 < blob.posx < 90:
-                #print("Object detected")
+                print("Object detected")
                 self.robot.stopMotors()
                 return True
 
@@ -56,7 +69,7 @@ class FindBall(Behaviour):
 
     #Método que define qué hace el comportamiento
     def action(self):
-        print("----> control: Find Ball")
+        print("----> control: Find Goal")
         for bh in self.supress_list:
             bh.supress = True
 
@@ -68,12 +81,21 @@ class FindBall(Behaviour):
                 self.robot.wait(0.1)
                 blob = self.robot.readColorBlob(TARGET_COLOR)
                 if blob.size == 0:
-                    print("Object lost")
+                    print("Goal lost")
                     continue
 
                 #print("Blob position: ", blob.posx)
+                angle = self.robot.readOrientationSensor().yaw
 
-                error = blob.posx - GOAL
+                
+                angle = self.robot.readOrientationSensor().yaw
+
+                
+
+                error = blob.posx - self.goal
+                
+
+
                 self.integral += error
                 self.integral = max(-100, min(100, self.integral))
                 derivative = error - self.previous_error
@@ -90,13 +112,10 @@ class FindBall(Behaviour):
                 self.robot.moveWheels(left_speed, right_speed)
 
                 if blob.posy > virtual_distance:
-                    print("Object reached")
+                    print("Goal reached")
                     
                     break
         finally:
             self.robot.stopMotors()
-            
             for bh in self.supress_list:
                 bh.supress = False
-
-         
