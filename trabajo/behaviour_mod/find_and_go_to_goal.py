@@ -15,7 +15,7 @@ TARGET_COLOR = BlobColor.GREEN
 KP = 0.2
 KI = 0.02
 KD = 0.1
-SPEED = 7
+SPEED = 10
 virtual_distance=88
 
 
@@ -28,6 +28,7 @@ class FindAndGoToGoal(Behaviour):
             self.goal=50
             self.left= False
             self.left_init=False
+            self.params=params
     
         #Método que define cuándo se activa el comportamiento
     def take_control(self):
@@ -37,7 +38,7 @@ class FindAndGoToGoal(Behaviour):
             #exits
             
             
-            if blob.size==0 or blob.posy < virtual_distance:
+            if (blob.size==0 or blob.posy < virtual_distance) and not self.params["GOAL"]:
                 return True
 
     def _search_for_color(self, target_color):

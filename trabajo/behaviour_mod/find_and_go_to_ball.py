@@ -12,7 +12,7 @@ KP = 0.2
 KI = 0.02
 KD = 0.1
 GOAL = 50
-SPEED = 7
+SPEED = 10
 virtual_distance=88
 
 
@@ -22,6 +22,7 @@ class FindAndGoToBall(Behaviour):
         super().__init__(robot, supress_list, params)
         self.integral = 0
         self.previous_error = 0
+        self.params=params
         
 
     #Método que define cuándo se activa el comportamiento
@@ -31,7 +32,7 @@ class FindAndGoToBall(Behaviour):
             #exits
             
             
-            if blob.size==0 or blob.posy < virtual_distance:
+            if (blob.size==0 or blob.posy < virtual_distance) and not self.params["GOAL"]:
                 return True
 
     def _search_for_color(self, target_color):

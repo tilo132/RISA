@@ -7,11 +7,11 @@ from robobopy.utils.BlobColor import BlobColor
 import numpy as np
 rob = Robobo("localhost")
 rob.connect()
-speed = 10
+speed = 15
 turn_speed = 5
 side_distance = 80
 goal = 50
-kp = 0.1
+kp = 0.05
 ki = 0.01
 kd = 0.1
 integral = 0

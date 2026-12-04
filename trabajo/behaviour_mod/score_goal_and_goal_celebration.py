@@ -7,6 +7,7 @@ import time
 
 from behaviour_mod.behaviour import Behaviour
 from robobopy.utils.BlobColor import BlobColor
+import numpy as np
 
 TARGET_COLOR = BlobColor.GREEN
 KP = 0.2
@@ -15,108 +16,29 @@ KD = 0.1
 SPEED = 7
 PURSUIT_SIZE_THRESHOLD = 120
 
-# Octave 3
-c3 = 48
-cs3 = db3 = 49
-d3 = 50
-ds3 = eb3 = 51
-e3 = 52
-f3 = 53
-fs3 = gb3 = 54
-g3 = 55
-gs3 = ab3 = 56
-a3 = 57
-as3 = bb3 = 58
-b3 = 59
+def normalize_angle(angle):
+    return (angle + 180) % 360 - 180
+def turn_degrees(rob,degrees):
+    print("Tap detected, turning ",degrees," degrees")
+    #minus for compliant convention from task description
+    current_direction = -rob.readOrientationSensor().yaw
+    goal=90
+    error=normalize_angle(goal-current_direction)
+    # correction loop with treshold of 2 degrees
+    while(abs(error)>2):
+        current_direction = -rob.readOrientationSensor().yaw
+        error=normalize_angle(goal-current_direction)
+        speed=round(0.3*error)
+        # clip speed to avoid too slow or too fast movement
+        # at 1 it stops moving
+        speed = np.clip(speed,2,10) if speed > 0 else np.clip(speed,-10,-2)
+        print("Current: ",current_direction," | Goal: ",goal," | Error: ",error," | Speed: ",speed)
 
-# Octave 4 (Middle C = 60)
-c4 = 60
-cs4 = db4 = 61
-d4 = 62
-ds4 = eb4 = 63
-e4 = 64
-f4 = 65
-fs4 = gb4 = 66
-g4 = 67
-gs4 = ab4 = 68
-a4 = 69
-as4 = bb4 = 70
-b4 = 71
+        rob.moveWheels(-speed,speed)
+        rob.wait(0.2)
+    rob.stopMotors()
+    print("Turn completed. Current direction: ",-rob.readOrientationSensor().yaw)
 
-# Octave 5
-c5 = 72
-cs5 = db5 = 73
-d5 = 74
-ds5 = eb5 = 75
-e5 = 76
-f5 = 77
-fs5 = gb5 = 78
-g5 = 79
-gs5 = ab5 = 80
-a5 = 81
-as5 = bb5 = 82
-b5 = 83
-
-# Octave 6
-c6 = 84
-cs6 = db6 = 85
-d6 = 86
-ds6 = eb6 = 87
-e6 = 88
-f6 = 89
-fs6 = gb6 = 90
-g6 = 91
-gs6 = ab6 = 92
-a6 = 93
-as6 = bb6 = 94
-b6 = 95
-
-# Octave 7
-c7 = 96
-
-def anthem(rob):
-    half = 1.6667
-    quarter = 0.8333
-    eight = 0.417
-    sixteenth = 0.208
-
-    # Measure 1: Glo-ria,
-    rob.playNote(f3, quarter, True)
-    rob.playNote(c3, quarter, True)
-
-    # Measure 2: Glo-ria: co-
-    rob.playNote(a3, quarter, True)
-    rob.playNote(f3, eight + sixteenth, True)
-    rob.playNote(c4, sixteenth, True)
-
-    # Measure 3: ro-na de la
-    rob.playNote(bb3, eight + sixteenth, True)
-    rob.playNote(a3, sixteenth, True)
-    rob.playNote(g3, eight + sixteenth, True)
-    rob.playNote(f3, sixteenth, True)
-
-    # Measure 4: Pa-tria so-be-
-    rob.playNote(f3, eight, True)
-    rob.playNote(e3, eight, True)
-    rob.playNote(d3, eight, True)
-    rob.playNote(c3, eight, True)
-
-    # Measure 5: ra-na
-    rob.playNote(f3, quarter, True)
-    rob.playNote(g3, quarter, True)
-
-    # Measure 6: luz que es
-    rob.playNote(a3, quarter + eight, True)
-    rob.playNote(c4, eight, True)
-
-    # Measure 7: o-ro en tu pen-
-    rob.playNote(bb3, eight + sixteenth, True)
-    rob.playNote(a3, sixteenth, True)
-    rob.playNote(g3, eight + sixteenth, True)
-    rob.playNote(f3, sixteenth, True)
-
-    # Measure 8: dón. (repeat sign)
-    rob.playNote(c4, half, True)
 
 
 class GoalPursuit(Behaviour):
@@ -126,10 +48,13 @@ class GoalPursuit(Behaviour):
         self.previous_error = 0
         self.goal = None
         self.goal_pursuit=False
+        self.params=params
     
 
     def take_control(self):
         if not self.supress:
+            
+                
             blob = self.robot.readColorBlob(TARGET_COLOR)
             if blob.size > PURSUIT_SIZE_THRESHOLD:
                 self.goal_pursuit=True
@@ -174,10 +99,13 @@ class GoalPursuit(Behaviour):
                     print("End final drive:", time.time())
 
                     self.robot.stopMotors()
-                    anthem(self.robot)
-                    print("Goal reached - stopping program")
-                    self.robot.disconnect()
-                    os._exit(0)
+                    self.robot.moveWheelsByTime(0,0,2, wait=True)
+                    self.robot.moveWheelsByTime(-7,-7,4,wait=True)
+                    turn_degrees(self.robot,90)
+                    self.robot.moveWheelsByTime(7, 7, 7, wait=True)
+                    self.params["GOAL"]=True
+
+                    
 
                 # PID alignment toward self.goal (20 or 80)
                 self.integral += error
