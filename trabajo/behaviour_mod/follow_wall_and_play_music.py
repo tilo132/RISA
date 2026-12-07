@@ -6,9 +6,9 @@ from robobopy.utils.BlobColor import BlobColor
 import numpy as np
 TARGET_COLOR = BlobColor.BLUE
 
-speed = 15
+speed = 10
 turn_speed = 5
-side_distance = 80
+side_distance = 75
 goal = 50
 kp = 0.01
 ki = 0.001
@@ -154,13 +154,15 @@ def go_to_wall(rob, distance ):
     left_speed = speed + correction
     right_speed = np.clip(right_speed, 0, speed) if right_speed > 0 else np.clip(right_speed, -speed, 0)
     left_speed = np.clip(left_speed, 0, speed) if left_speed > 0 else np.clip(left_speed, -speed, 0)  
-    print(left_speed, right_speed)
+    print(left_speed, right_speed,rob.readIRSensor(IR.FrontC))
 
     rob.moveWheels(right_speed, left_speed)
     rob.wait(0.1)
-    if(rob.readIRSensor(IR.FrontC)>60):
-        
+    if(rob.readIRSensor(IR.FrontC)>30):
+        print("Wall detected, stopping and playing anthem")
+        rob.stopMotors()
         anthem(rob)
+        
 
         return True
     return False

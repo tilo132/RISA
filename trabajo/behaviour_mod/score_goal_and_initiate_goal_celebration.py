@@ -41,7 +41,7 @@ def turn_degrees(rob,degrees):
 
 
 
-class GoalPursuit(Behaviour):
+class Score_goal_and_initiate_goal_celebration(Behaviour):
     def __init__(self, robot, supress_list, params):
         super().__init__(robot, supress_list, params)
         self.integral = 0

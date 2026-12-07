@@ -12,14 +12,14 @@ TARGET_COLOR = BlobColor.BLUE
 class AvoidWall(Behaviour):
     def __init__(self, robot, supress_list, params):
         super().__init__(robot, supress_list, params)
-        self.side_distance = 20 #Valor de IR para que se active
-        self.break_distance = 8 #Valor de IR para que pare
+        self.side_distance = 30 #Valor de IR para que se active
+        self.break_distance = 15 #Valor de IR para que pare
 
     #Método que define cuándo se activa el comportamiento
     def take_control(self):
         if not self.supress:
             #case diagnoal to wall
-            if self.robot.readIRSensor(IR.FrontLL)>100 or self.robot.readIRSensor(IR.FrontRR)>100:
+            if self.robot.readIRSensor(IR.FrontLL)>120 or self.robot.readIRSensor(IR.FrontRR)>120:
                 return True
             #case parallel to wall
             if self.robot.readIRSensor(IR.FrontLL)< self.break_distance or self.robot.readIRSensor(IR.FrontRR)< self.break_distance:
@@ -31,6 +31,7 @@ class AvoidWall(Behaviour):
     #Método que define qué hace el comportamiento
     def action(self):
         print("----> control: Avoid Wall")
+        print("IR FrontLL: ",self.robot.readIRSensor(IR.FrontLL)," | IR FrontRR: ",self.robot.readIRSensor(IR.FrontRR))
         self.supress = False
         for bh in self.supress_list:
             bh.supress = True
