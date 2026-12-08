@@ -32,7 +32,7 @@ def main():
         follow_wall_behaviour = FollowWallAndPlayMusic(rob, [find_goal_behaviour, find_ball_behaviour],params)
         avoid_rival_behaviour = AvoidRival(rob, [find_ball_behaviour, find_goal_behaviour,follow_wall_behaviour ], params)
         avoid_wall_behaviour = AvoidWall(rob, [find_ball_behaviour, find_goal_behaviour,avoid_rival_behaviour,follow_wall_behaviour ], params)
-        score_goal_and_initiate_goal_celebration_behaviour= Score_goal_and_initiate_goal_celebration(rob,[find_ball_behaviour, find_goal_behaviour,  avoid_wall_behaviour,follow_wall_behaviour],params)
+        score_goal_and_initiate_goal_celebration_behaviour= Score_goal_and_initiate_goal_celebration(rob,[find_ball_behaviour, find_goal_behaviour,  avoid_wall_behaviour,follow_wall_behaviour, avoid_rival_behaviour],params)
         threads = [find_ball_behaviour, find_goal_behaviour, avoid_wall_behaviour,  avoid_rival_behaviour,score_goal_and_initiate_goal_celebration_behaviour,follow_wall_behaviour]
 
         find_ball_behaviour.start()
